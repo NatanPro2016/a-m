@@ -1,0 +1,34 @@
+├── node_modules/
+├── src/
+│   ├── config/
+│   ├── controllers/
+│   │   └── auth.controller.js
+│   │   └── user.controller.js
+│   │   └── employee.controller.js
+│   │   └── ... (one controller file per major resource)
+│   ├── services/
+│   │   └── auth.service.js
+│   │   └── user.service.js
+│   │   └── employee.service.js
+│   │   └── ... (one service file per major resource)
+│   ├── models/
+│   │   └── User.js              <-- Database Models (e.g., Sequelize or raw queries)
+│   │   └── Employee.js
+│   │   └── Shift.js
+│   │   └── ... (one model file per table/resource)
+│   ├── routes/
+│   │   └── index.js             <-- Main route entry point
+│   │   └── auth.routes.js       <-- /api/v1/auth/*
+│   │   └── user.routes.js       <-- /api/v1/users/*
+│   │   └── employee.routes.js   <-- /api/v1/employees/*
+│   │   └── time_off.routes.js   <-- /api/v1/leaves/*, /api/v1/promotions/*
+│   │   └── payroll.routes.js    <-- /api/v1/payroll/*
+│   │   └── ... (other resource routes)
+│   ├── middleware/
+│   │   └── auth.middleware.js
+│   ├── utils/
+│   └── app.js
+├── tests/
+├── .env
+├── .gitignore
+└── package.json
