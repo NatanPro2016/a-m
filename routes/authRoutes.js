@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const {
-  findUserByUsername,
+  findUserById,
   checkPassword,
   getUserPermissions,
 } = require("../models/userModel");
@@ -13,10 +13,10 @@ const {
 
 // Login
 router.post("/login", async (req, res) => {
-  const { username, password } = req.body;
+  const { id, password } = req.body;
   try {
-    const user = await findUserByUsername(username);
-    if (!user) return res.status(401).json({ message: "Invalid username" });
+    const user = await findUserById(id);
+    if (!user) return res.status(401).json({ message: "Invalid id" });
 
     const match = await checkPassword(user, password);
     if (!match) return res.status(401).json({ message: "Invalid password" });
@@ -38,19 +38,26 @@ router.post("/login", async (req, res) => {
     res.json({
       message: "Login successful",
       user: { id: user.id, name: user.name },
-      permissions,
+
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-// Logout
 router.post("/logout", async (req, res) => {
-  await revokeSession(req.sessionID);
+  // Destroy the session in the store
   req.session.destroy((err) => {
     if (err) return res.status(500).json({ message: "Logout error" });
-    res.json({ message: "Logged out" });
+
+    // Clear the cookie on the client
+    res.clearCookie(process.env.SESSION_COOKIE_NAME, {
+      path: "/", // match the cookie path used in session middleware
+      httpOnly: true,
+      secure: false, // set true if using HTTPS
+    });
+
+    res.json({ message: "Logged out successfully" });
   });
 });
 

@@ -1,27 +1,26 @@
-const { ZKLib } = require("node-zklib");
-const { updateMachineStatus } = require("../models/machineModel");
+const Zkteco = require("zkteco-js");
 
-async function listenToMachine(ip, port, machineId) {
-  const zk = new ZKLib(ip, port, 10000, 4000);
+const manageZktecoDevice = async () => {
+    const device = new Zkteco("192.168.23.211", 4370, 5200, 5000);
 
-  try {
-    await zk.createSocket();
-    await zk.getTime();
-    await updateMachineStatus(machineId, 1);
+    try {
+        // Create socket connection to the device
+        await device.createSocket();
 
-    zk.on("verify", async (data) => {
-      console.log(`User scanned on machine ${machineId}:`, data);
-      // TODO: save attendance record to DB
-    });
+        // Retrieve and log all attendance records
+        const attendanceLogs = await device.getAttendances();
+        console.log(attendanceLogs);
 
-    zk.on("disconnect", async () => {
-      console.log(`Machine ${machineId} disconnected`);
-      await updateMachineStatus(machineId, 0);
-    });
-  } catch (err) {
-    console.log("Machine connection error:", err);
-    await updateMachineStatus(machineId, 0);
-  }
-}
+        // Listen for real-time logs
+        await device.getRealTimeLogs((realTimeLog) => {
+            console.log(realTimeLog);
+        });
 
-module.exports = { listenToMachine };
+        // Manually disconnect after using real-time logs
+        await device.disconnect();
+    } catch (error) {
+        console.error("Error:", error);
+    }
+};
+
+manageZktecoDevice();

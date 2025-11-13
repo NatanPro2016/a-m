@@ -6,7 +6,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- -----------------------------------------------------------
 
 -- Users table
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(255) NOT NULL,
     username VARCHAR(255) UNIQUE NOT NULL,
@@ -16,32 +16,33 @@ CREATE TABLE users (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Permissions table
-CREATE TABLE permissions (
+CREATE TABLE IF NOT EXISTS permissions (
     id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(255) UNIQUE NOT NULL
+    module VARCHAR(50) NOT NULL,      -- e.g., 'employee', 'payroll', 'machines'
+    action VARCHAR(50) NOT NULL,      -- e.g., 'view', 'edit', 'approve', 'control'
+    name VARCHAR(100) GENERATED ALWAYS AS (CONCAT(module, ':', action)) STORED UNIQUE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
 -- Common Values table
-CREATE TABLE common_values (
+CREATE TABLE IF NOT EXISTS common_values (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(255) NOT NULL,
     value VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Department table
-CREATE TABLE department (
+CREATE TABLE IF NOT EXISTS department (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(255) UNIQUE NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Position table (position is a reserved word, so use backticks)
-CREATE TABLE `position` (
+-- Position table
+CREATE TABLE IF NOT EXISTS `position` (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(255) UNIQUE NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Machines table
-CREATE TABLE machines (
+CREATE TABLE IF NOT EXISTS machines (
     id INT PRIMARY KEY AUTO_INCREMENT,
     ip VARCHAR(15) UNIQUE,
     location VARCHAR(255),
@@ -50,14 +51,14 @@ CREATE TABLE machines (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Widgets table
-CREATE TABLE widgets (
+CREATE TABLE IF NOT EXISTS widgets (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(255) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Section table
-CREATE TABLE section (
+CREATE TABLE IF NOT EXISTS section (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(255) NOT NULL,
     department_id INT NOT NULL,
@@ -65,7 +66,7 @@ CREATE TABLE section (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- User-Permission junction table
-CREATE TABLE user_permission (
+CREATE TABLE IF NOT EXISTS user_permission (
     user_id INT NOT NULL,
     permission_id INT NOT NULL,
     PRIMARY KEY (user_id, permission_id),
@@ -74,7 +75,7 @@ CREATE TABLE user_permission (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Salary table
-CREATE TABLE salary (
+CREATE TABLE IF NOT EXISTS salary (
     id INT PRIMARY KEY AUTO_INCREMENT,
     gross_salary DECIMAL(10,2),
     transport_allowance DECIMAL(10,2),
@@ -84,7 +85,7 @@ CREATE TABLE salary (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Shift table
-CREATE TABLE shift (
+CREATE TABLE IF NOT EXISTS shift (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL,
     one_in_time TIME,
@@ -113,7 +114,7 @@ CREATE TABLE shift (
 -- -----------------------------------------------------------
 -- 2. Employee Table
 -- -----------------------------------------------------------
-CREATE TABLE employee (
+CREATE TABLE IF NOT EXISTS employee (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(255) NOT NULL,
     sex CHAR(1),
@@ -150,7 +151,7 @@ CREATE TABLE employee (
 -- -----------------------------------------------------------
 -- 3. Leaves Table
 -- -----------------------------------------------------------
-CREATE TABLE leaves (
+CREATE TABLE IF NOT EXISTS leaves (
     id INT PRIMARY KEY AUTO_INCREMENT,
     employee_id INT NOT NULL,
     leave_type VARCHAR(50),
@@ -168,7 +169,7 @@ CREATE TABLE leaves (
 -- -----------------------------------------------------------
 -- 4. Termination Table
 -- -----------------------------------------------------------
-CREATE TABLE termination (
+CREATE TABLE IF NOT EXISTS termination (
     id INT PRIMARY KEY AUTO_INCREMENT,
     employee_id INT NOT NULL,
     reason TEXT,
@@ -184,7 +185,7 @@ CREATE TABLE termination (
 -- -----------------------------------------------------------
 -- 5. Change of Status Table
 -- -----------------------------------------------------------
-CREATE TABLE change_of_status (
+CREATE TABLE IF NOT EXISTS change_of_status (
     id INT PRIMARY KEY AUTO_INCREMENT,
     employee_id INT NOT NULL,
     change_type VARCHAR(50) NOT NULL,
@@ -211,7 +212,7 @@ CREATE TABLE change_of_status (
 -- -----------------------------------------------------------
 -- 6. OT and OT Request Tables
 -- -----------------------------------------------------------
-CREATE TABLE ot (
+CREATE TABLE IF NOT EXISTS ot (
     id INT PRIMARY KEY AUTO_INCREMENT,
     date DATE,
     in_time TIME,
@@ -219,7 +220,7 @@ CREATE TABLE ot (
     request_id VARCHAR(50)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE ot_request (
+CREATE TABLE IF NOT EXISTS ot_request (
     id INT PRIMARY KEY AUTO_INCREMENT,
     employee_id INT NOT NULL,
     ot_id INT NOT NULL,
@@ -237,7 +238,7 @@ CREATE TABLE ot_request (
 -- -----------------------------------------------------------
 -- 7. Attendance Table
 -- -----------------------------------------------------------
-CREATE TABLE attendance (
+CREATE TABLE IF NOT EXISTS attendance (
     id INT PRIMARY KEY AUTO_INCREMENT,
     date_time DATETIME NOT NULL,
     employee_id INT NOT NULL,
@@ -249,13 +250,13 @@ CREATE TABLE attendance (
 -- -----------------------------------------------------------
 -- 8. Payroll Table
 -- -----------------------------------------------------------
-CREATE TABLE payroll (
+CREATE TABLE IF NOT EXISTS payroll (
     id INT PRIMARY KEY AUTO_INCREMENT,
     employee_id INT NOT NULL,
-    date DATE,
-    year_month VARCHAR(7),
-    year SMALLINT,
-    month SMALLINT,
+    payroll_date DATE,
+    period_year_month VARCHAR(7),
+    payroll_year SMALLINT,
+    payroll_month SMALLINT,
     days_per_month SMALLINT,
     basic_salary DECIMAL(10,2),
     transport_allowance DECIMAL(10,2),
@@ -273,11 +274,10 @@ CREATE TABLE payroll (
     net_pay DECIMAL(10,2),
     CONSTRAINT fk_payroll_employee FOREIGN KEY (employee_id) REFERENCES employee(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
 -- -----------------------------------------------------------
 -- 9. Session Table
 -- -----------------------------------------------------------
-CREATE TABLE session (
+CREATE TABLE IF NOT EXISTS session (
     id INT PRIMARY KEY AUTO_INCREMENT,
     session_id VARCHAR(255) UNIQUE NOT NULL,
     user_id INT,
@@ -292,7 +292,7 @@ CREATE TABLE session (
 -- -----------------------------------------------------------
 -- 10. Setting Table
 -- -----------------------------------------------------------
-CREATE TABLE setting (
+CREATE TABLE IF NOT EXISTS setting (
     id INT PRIMARY KEY AUTO_INCREMENT,
     page_name_link VARCHAR(255),
     setting VARCHAR(255) NOT NULL,
@@ -302,7 +302,7 @@ CREATE TABLE setting (
 -- -----------------------------------------------------------
 -- 11. Activity Log Table
 -- -----------------------------------------------------------
-CREATE TABLE activitylog (
+CREATE TABLE IF NOT EXISTS activitylog (
     id INT PRIMARY KEY AUTO_INCREMENT,
     table_name VARCHAR(100),
     record_id INT,

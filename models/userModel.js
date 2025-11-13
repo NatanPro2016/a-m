@@ -1,11 +1,11 @@
 const db = require("../config/dbconfig");
 const bcrypt = require("bcrypt");
 
-async function findUserByUsername(username) {
+async function findUserById(id) {
   return new Promise((resolve, reject) => {
     db.query(
-      "SELECT * FROM users WHERE username = ?",
-      [username],
+      "SELECT * FROM users WHERE id = ?",
+      [id],
       (err, results) => {
         if (err) return reject(err);
         resolve(results[0]);
@@ -31,4 +31,4 @@ async function getUserPermissions(userId) {
   });
 }
 
-module.exports = { findUserByUsername, checkPassword, getUserPermissions };
+module.exports = { findUserById, checkPassword, getUserPermissions };
