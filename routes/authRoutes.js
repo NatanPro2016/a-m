@@ -11,6 +11,9 @@ const {
   getActiveSessions,
 } = require("../models/sessionModel");
 
+const { requireLogin } = require("../middleware/authMiddleware");
+
+
 // Login
 router.post("/login", async (req, res) => {
   const { id, password } = req.body;
@@ -24,6 +27,7 @@ router.post("/login", async (req, res) => {
     const permissions = await getUserPermissions(user.id);
 
     req.session.userId = user.id;
+    req.session.name = user.name;
     req.session.permissions = permissions;
 
     // Track session in DB
@@ -59,6 +63,33 @@ router.post("/logout", async (req, res) => {
 
     res.json({ message: "Logged out successfully" });
   });
+});
+router.get("/me", (req, res) => {
+  if (req.session?.userId) {
+    res.json({
+      loggedIn: true,
+      user: { id: req.session.userId, name: req.session.name, permissions: req.session.permissions },
+    });
+  } else {
+    res.status(401).json({ loggedIn: false, message: "Not logged in" });
+  }
+});
+
+router.get("/permissions", requireLogin, async (req, res) => {
+  try {
+    const sql = `
+      SELECT CONCAT(p.module, ':', p.action) AS perm
+      FROM user_permission up
+      JOIN permissions p ON up.permission_id = p.id
+      WHERE up.user_id = ?
+    `;
+    const results = await queryAsync(sql, [req.session.userId]);
+    const permissions = results.map(r => r.perm.trim());
+    res.json({ permissions });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
 });
 
 module.exports = router;
